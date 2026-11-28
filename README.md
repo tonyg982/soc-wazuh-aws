@@ -92,10 +92,9 @@ sudo bash wazuh-install.sh -a
 
 ![Entrada](img/fase2/00_login.png)
 
-**Paso 3. Panel funcionando.**
+**Paso 3. Panel funcionando.** La vista general muestra el agente activo y las alertas de las últimas 24 horas por nivel de gravedad.
 
 ![Panel](img/fase2/01_dashboard.png)
-![Vista general](img/fase2/03_overview.png)
 
 ## Fase 3. Vigilar un servidor
 
