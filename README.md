@@ -2,6 +2,8 @@
 
 Proyecto final de **Seguridad en la nube y entornos virtualizados** (La Salle Bajío).
 
+**Equipo:** hecho en conjunto con mi compañero **Alexis Gonzalez Romero**.
+
 ## ¿De qué trata?
 
 Imagina una escuela que movió uno de sus servidores a la nube de Amazon (AWS). Ahora necesita enterarse **cuando pasa algo raro**: alguien intentando entrar sin permiso, archivos que cambian solos o cambios en la cuenta de AWS que no debieron hacerse.
@@ -12,6 +14,15 @@ Para eso armamos un **SIEM**: un lugar central donde llegan todos los avisos de 
 2. **La bitácora de AWS (CloudTrail).** Anota quién hizo qué en la cuenta y Wazuh la lee.
 
 > **Video de la demostración:** [`video/demo_soc_wazuh.mp4`](video/demo_soc_wazuh.mp4). Muestra la red y los servidores en la consola de AWS, la bitácora de CloudTrail y el panel de Wazuh con las alertas que se generaron.
+
+### Un toque de anime
+
+Si has visto anime, la idea es fácil de imaginar:
+
+- **Wazuh** es como el **Byakugan**: ve todo lo que pasa alrededor, incluso lo que normalmente no se nota.
+- Los **agentes** son como los **clones de sombra**: están en otros lugares y le cuentan al original lo que vieron.
+- **CloudTrail** es la **bitácora del gremio**: anota quién tomó cada misión, cuándo y con qué herramienta.
+- Un **atacante** es el villano que intenta entrar a la aldea; el SOC es la guardia que suena la alarma a tiempo.
 
 ## Cómo está armado
 
@@ -183,7 +194,6 @@ Los recursos creados con comandos, vistos en la consola web de AWS. Los servidor
 | AWS no deja nombrar un Security Group con `sg-` al inicio | Se renombraron a `soc-agente` y `soc-wazuh`, se limpió y se repitió la fase 1 |
 | Los primeros eventos de CloudTrail (justo al crear el trail) nunca llegaron al bucket; no se supo por qué | Se repitió el script de eventos con el trail ya funcionando y sí llegaron |
 | Wazuh solo avisa de los eventos que están en su lista, y las simples consultas no están | Se hicieron cambios reales (grupos de seguridad) que sí generan aviso |
-| El diagrama decía WordPress pero se usó Apache con una página de prueba | Se corrigió el diagrama |
 
 ## Cómo repetirlo
 
@@ -202,4 +212,4 @@ Desde la carpeta `scripts/` (con credenciales de AWS válidas):
 ./99-limpiar.sh           # borrar todo (pide confirmación)
 ```
 
-Los programas auxiliares (capturas y video) están en [`tools/`](tools/). Los archivos con datos sensibles (`state.env`, `secrets.env`, llaves `.pem`) no se suben a git.
+Los programas auxiliares (capturas y video) están en [`tools/`](tools/).
