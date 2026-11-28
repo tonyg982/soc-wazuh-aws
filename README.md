@@ -26,11 +26,10 @@ En palabras simples:
 - El agente le manda sus avisos a Wazuh por una puerta que solo existe entre los dos servidores.
 - AWS guarda su bitácora en un "cajón" privado (un bucket S3) y Wazuh lo lee con un permiso que ya trae el servidor, sin contraseñas guardadas.
 
-El trabajo se hizo en conjunto con claude, que fue ejecutando los comandos y ayudando a resolver los problemas mientras yo revisaba cada paso.
+Se utilizó el asistente de IA Claude como apoyo durante el proyecto. Por sugerencia del asistente, el despliegue se hizo con la CLI de AWS para optimizar el tiempo.
 
-- **La parte de AWS** (red, servidores, bucket y trail) se hizo con scripts que usan la línea de comandos de AWS. Están en la carpeta [`scripts/`](scripts/) y cada ejecución dejó su registro en [`logs/`](logs/).
-- **Otras partes se hicieron paso a paso y no están en un script:** la instalación de Wazuh dentro del servidor (por SSH), los ajustes de configuración, la revisión de alertas y el diagnóstico de errores.
-
+- **La parte de AWS y del agente** (red, servidores, bucket, trail, agente y conexión de Wazuh con CloudTrail) está en scripts, dentro de la carpeta [`scripts/`](scripts/), con su registro en [`logs/`](logs/).
+- **Otras partes se hicieron paso a paso y no están en un script:** la instalación de Wazuh en el servidor, la revisión de las alertas y el diagnóstico de errores.
 
 ## Costo
 
