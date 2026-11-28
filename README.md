@@ -28,7 +28,7 @@ El trabajo se hizo en conjunto con claude, que fue ejecutando los comandos y ayu
 
 - **La parte de AWS** (red, servidores, bucket y trail) se hizo con scripts que usan la línea de comandos de AWS. Están en la carpeta [`scripts/`](scripts/) y cada ejecución dejó su registro en [`logs/`](logs/).
 - **Otras partes se hicieron paso a paso y no están en un script:** la instalación de Wazuh dentro del servidor (por SSH), los ajustes de configuración, la revisión de alertas y el diagnóstico de errores.
-- **La documentación** (capturas, video y este README) también se armó con ayuda del asistente.
+
 
 ## Costo
 
