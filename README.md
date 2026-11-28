@@ -15,15 +15,6 @@ Para eso armamos un **SIEM**: un lugar central donde llegan todos los avisos de 
 
 > **Video de la demostración:** [`video/demo_soc_wazuh.mp4`](video/demo_soc_wazuh.mp4). Muestra la red y los servidores en la consola de AWS, la bitácora de CloudTrail y el panel de Wazuh con las alertas que se generaron.
 
-### Un toque de anime
-
-Si has visto anime, la idea es fácil de imaginar:
-
-- **Wazuh** es como el **Byakugan**: ve todo lo que pasa alrededor, incluso lo que normalmente no se nota.
-- Los **agentes** son como los **clones de sombra**: están en otros lugares y le cuentan al original lo que vieron.
-- **CloudTrail** es la **bitácora del gremio**: anota quién tomó cada misión, cuándo y con qué herramienta.
-- Un **atacante** es el villano que intenta entrar a la aldea; el SOC es la guardia que suena la alarma a tiempo.
-
 ## Cómo está armado
 
 ![Arquitectura](img/arquitectura_wazuh.png)
