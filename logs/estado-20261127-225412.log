@@ -1,0 +1,16 @@
+### estado.sh  2026-11-27 22:54:12  región=us-east-1
+$ aws ec2 describe-instances --filters Name=tag:Project,Values=SOC-Wazuh Name=instance-state-name,Values=pending,running,stopping,stopped --query Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,InstanceType,State.Name,PublicIpAddress] --output table
+-------------------------------------------------------------
+|                     DescribeInstances                     |
++----------------+-----------+-----------+------------------+
+|  ec2-02-agente |  t3.micro |  stopping |  13.220.174.137  |
+|  ec2-01-wazuh  |  t3.large |  stopping |  98.94.9.50      |
++----------------+-----------+-----------+------------------+
+$ aws ec2 describe-volumes --filters Name=tag:Project,Values=SOC-Wazuh --query Volumes[].[VolumeId,Size,State] --output table
+-------------------------------------------
+|             DescribeVolumes             |
++------------------------+-----+----------+
+|  vol-0dec779393a2deb18 |  50 |  in-use  |
+|  vol-035bded04b40e52ab |  10 |  in-use  |
++------------------------+-----+----------+
+$ aws ec2 describe-addresses --query Addresses[].[PublicIp,AssociationId] --output table

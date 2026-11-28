@@ -1,0 +1,4 @@
+### apagar.sh  2026-11-27 22:54:09  región=us-east-1
+$ aws ec2 stop-instances --instance-ids i-046e36c19dfe0b26d i-03c49356d588462ed --query StoppingInstances[].[InstanceId,CurrentState.Name] --output text
+i-03c49356d588462ed	stopping
+i-046e36c19dfe0b26d	stopping

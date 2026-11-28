@@ -19,8 +19,9 @@ Todo se hizo con la **CLI de AWS** y scripts reproducibles (carpeta [`scripts/`]
 5. [Fase 3. Agente en EC2-02 y alertas](#fase-3-agente-en-ec2-02-y-alertas)
 6. [Fase 4. CloudTrail → S3 → Wazuh](#fase-4-cloudtrail--s3--wazuh)
 7. [Fase 5. Investigación y auditoría](#fase-5-investigación-y-auditoría)
-8. [Problemas encontrados](#problemas-encontrados-y-cómo-se-resolvieron)
-9. [Cómo reproducirlo y limpiar](#cómo-reproducirlo-y-limpiar)
+8. [Evidencia en la consola de AWS](#evidencia-en-la-consola-web-de-aws)
+9. [Problemas encontrados](#problemas-encontrados-y-cómo-se-resolvieron)
+10. [Cómo reproducirlo y limpiar](#cómo-reproducirlo-y-limpiar)
 
 ## Arquitectura
 
@@ -209,6 +210,25 @@ Script: [`scripts/03-agente.sh`](scripts/03-agente.sh). Instala Apache (el sitio
 - Lectura del bucket con el rol de la instancia, sin llaves guardadas.
 - Sin IP elástica ni NAT Gateway; instancias apagadas fuera de las sesiones de trabajo.
 
+## Evidencia en la consola web de AWS
+
+Los mismos recursos creados por CLI, vistos en la consola de AWS (el ID de cuenta y el usuario están tapados). Las instancias aparecen detenidas porque se apagaron al terminar la sesión.
+
+| Recurso | Captura |
+| --- | --- |
+| VPC `vpc-soc` | ![VPC](img/consola/01_vpc.png) |
+| Subred pública | ![Subred](img/consola/02_subred.png) |
+| Tabla de rutas | ![Rutas](img/consola/03_rutas.png) |
+| Internet Gateway | ![IGW](img/consola/04_igw.png) |
+| NACL | ![NACL](img/consola/05_nacl.png) |
+| Security Groups | ![SGs](img/consola/06_security_groups.png) |
+| Instancias EC2 | ![EC2](img/consola/07_ec2.png) |
+| Trail de CloudTrail | ![Trail](img/consola/08_cloudtrail.png) |
+| Historial de eventos (cambios de Security Group) | ![Eventos](img/consola/09_cloudtrail_eventos.png) |
+| Bucket S3 (acceso público bloqueado y política) | ![S3](img/consola/10_s3_bucket.png) |
+
+Estas capturas se tomaron con [`tools/aws_console.py`](tools/aws_console.py), que entra a la consola con las credenciales temporales del Learner Lab.
+
 ## Problemas encontrados y cómo se resolvieron
 
 | Problema | Causa | Solución |
@@ -219,7 +239,7 @@ Script: [`scripts/03-agente.sh`](scripts/03-agente.sh). Instala Apache (el sitio
 | Los eventos de CloudTrail no generaban alertas | Wazuh solo alerta sobre los nombres de evento de su lista (`aws-eventnames`) y los de lectura no están | Se generaron eventos de escritura (Security Groups, tags) que sí están en la lista |
 | El diagrama mencionaba WordPress | Se usó un sitio Apache de prueba | Se corrigió el diagrama |
 
-Limitaciones: el sitio de EC2-02 es una página estática de prueba (no WordPress); las capturas de AWS son de la CLI y las de Wazuh del dashboard; no se tomaron capturas de la consola web de AWS.
+Limitaciones: el sitio de EC2-02 es una página estática de prueba (no WordPress); las capturas de AWS son de la CLI y de la consola web, y las de Wazuh del dashboard.
 
 ## Cómo reproducirlo y limpiar
 
