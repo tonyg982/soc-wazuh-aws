@@ -1,0 +1,16 @@
+$ for s in wazuh-indexer wazuh-manager wazuh-dashboard filebeat; do printf "%-18s %s\n" $s "$(systemctl is-active $s)"; done; echo; sudo ss -tlnp | grep -E ":(443|1514|1515|9200|55000) " | awk "{print \$1,\$4}"; echo; free -h | head -2; df -h / | tail -1
+wazuh-indexer      active
+wazuh-manager      active
+wazuh-dashboard    active
+filebeat           active
+
+LISTEN 0.0.0.0:55000
+LISTEN 0.0.0.0:1514
+LISTEN 0.0.0.0:1515
+LISTEN 0.0.0.0:443
+LISTEN [::ffff:127.0.0.1]:9200
+LISTEN [::]:55000
+
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       2.3Gi       1.0Gi       2.0Mi       4.3Gi       5.0Gi
+/dev/nvme0n1p1   50G   16G   35G  32% /

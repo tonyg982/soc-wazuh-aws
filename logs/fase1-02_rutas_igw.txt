@@ -1,0 +1,12 @@
+$ aws ec2 describe-route-tables --route-table-ids rtb-01a553e92c4bc4131 --query 'RouteTables[].Routes[].[DestinationCidrBlock,GatewayId,State]' --output table; aws ec2 describe-internet-gateways --internet-gateway-ids igw-0aef5649f6ee26a49 --query 'InternetGateways[].[InternetGatewayId,Attachments[0].VpcId,Attachments[0].State]' --output table
+-----------------------------------------------------
+|                DescribeRouteTables                |
++---------------+-------------------------+---------+
+|  10.20.0.0/16 |  local                  |  active |
+|  0.0.0.0/0    |  igw-0aef5649f6ee26a49  |  active |
++---------------+-------------------------+---------+
+-----------------------------------------------------------------
+|                   DescribeInternetGateways                    |
++------------------------+-------------------------+------------+
+|  igw-0aef5649f6ee26a49 |  vpc-095aea57d8c63cce4  |  available |
++------------------------+-------------------------+------------+

@@ -1,0 +1,6 @@
+$ alertas de CloudTrail en alerts.json (location Wazuh-AWS)
+04:19:50 nivel 3 regla 80202 ec2.amazonaws.com CreateSecurityGroup aws-cli/2.41.2
+04:19:50 nivel 3 regla 80202 ec2.amazonaws.com AuthorizeSecurityGroupIngress aws-cli/2.41.2
+04:19:50 nivel 3 regla 80202 ec2.amazonaws.com RevokeSecurityGroupIngress aws-cli/2.41.2
+04:19:50 nivel 3 regla 80202 ec2.amazonaws.com DeleteSecurityGroup aws-cli/2.41.2
+04:19:50 nivel 3 regla 80202 ec2.amazonaws.com CreateTags aws-cli/2.41.2

@@ -1,0 +1,13 @@
+### 06-eventos-aws.sh  2026-11-27 22:17:01  región=us-east-1
+== Cambio administrativo riesgoso simulado: SG de prueba con SSH abierto a todo Internet, luego se revierte
+$ aws ec2 create-security-group --group-name soc-demo-riesgo --description demo SOC --vpc-id vpc-095aea57d8c63cce4 --query GroupId --output text
+$ aws ec2 authorize-security-group-ingress --group-id sg-0606c001af2beaf17 --protocol tcp --port 22 --cidr 0.0.0.0/0
+$ aws ec2 revoke-security-group-ingress --group-id sg-0606c001af2beaf17 --protocol tcp --port 22 --cidr 0.0.0.0/0
+$ aws ec2 delete-security-group --group-id sg-0606c001af2beaf17
+{
+    "Return": true,
+    "GroupId": "sg-0606c001af2beaf17"
+}
+== Otros eventos: consulta de identidad y cambio de etiqueta
+$ aws sts get-caller-identity --query Arn --output text
+$ aws ec2 create-tags --resources i-03c49356d588462ed --tags Key=Revisado,Value=SOC

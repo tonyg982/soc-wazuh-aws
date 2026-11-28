@@ -1,0 +1,6 @@
+$ evento de CloudTrail (S3) que originó la alerta de cambio en Security Group
+evento   : AuthorizeSecurityGroupIngress 2026-11-28T04:17:04Z
+origen   : aws-cli/2.41.2 md/awscrt#0.38.
+identidad: AssumedRole voclabs
+cambio   : [{"cidrIp": "0.0.0.0/0"}] puerto 22
+IP origen: <TU-IP>

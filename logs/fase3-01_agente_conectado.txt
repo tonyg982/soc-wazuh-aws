@@ -1,0 +1,8 @@
+$ sudo /var/ossec/bin/agent_control -l
+
+Wazuh agent_control. List of available agents:
+   ID: 000, Name: ip-10-20-1-63.ec2.internal (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: ec2-02-agente, IP: any, Active
+
+List of agentless devices:
+

@@ -1,0 +1,41 @@
+### 01-red.sh  2026-11-27 21:25:15  región=us-east-1
+IP del administrador: <TU-IP>/32
+== VPC
+$ aws ec2 create-vpc --cidr-block 10.20.0.0/16 --tag-specifications ResourceType=vpc,Tags=[{Key=Project,Value=SOC-Wazuh},{Key=Name,Value=vpc-soc}] --query Vpc.VpcId --output text
+$ aws ec2 modify-vpc-attribute --vpc-id vpc-095aea57d8c63cce4 --enable-dns-hostnames {"Value":true}
+== Subred pública
+$ aws ec2 describe-availability-zones --query AvailabilityZones[0].ZoneName --output text
+$ aws ec2 create-subnet --vpc-id vpc-095aea57d8c63cce4 --cidr-block 10.20.1.0/24 --availability-zone us-east-1a --tag-specifications ResourceType=subnet,Tags=[{Key=Project,Value=SOC-Wazuh},{Key=Name,Value=subnet-publica}] --query Subnet.SubnetId --output text
+$ aws ec2 modify-subnet-attribute --subnet-id subnet-0de4f66ec80e297f5 --map-public-ip-on-launch
+== Internet Gateway y tabla de rutas
+$ aws ec2 create-internet-gateway --tag-specifications ResourceType=internet-gateway,Tags=[{Key=Project,Value=SOC-Wazuh},{Key=Name,Value=igw-soc}] --query InternetGateway.InternetGatewayId --output text
+$ aws ec2 attach-internet-gateway --internet-gateway-id igw-0aef5649f6ee26a49 --vpc-id vpc-095aea57d8c63cce4
+$ aws ec2 create-route-table --vpc-id vpc-095aea57d8c63cce4 --tag-specifications ResourceType=route-table,Tags=[{Key=Project,Value=SOC-Wazuh},{Key=Name,Value=rt-publica}] --query RouteTable.RouteTableId --output text
+$ aws ec2 create-route --route-table-id rtb-01a553e92c4bc4131 --destination-cidr-block 0.0.0.0/0 --gateway-id igw-0aef5649f6ee26a49
+$ aws ec2 associate-route-table --route-table-id rtb-01a553e92c4bc4131 --subnet-id subnet-0de4f66ec80e297f5 --query AssociationId --output text
+== NACL (sin estado: hay que permitir ida y vuelta)
+$ aws ec2 create-network-acl --vpc-id vpc-095aea57d8c63cce4 --tag-specifications ResourceType=network-acl,Tags=[{Key=Project,Value=SOC-Wazuh},{Key=Name,Value=nacl-soc}] --query NetworkAcl.NetworkAclId --output text
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --ingress --rule-number 100 --protocol 6 --port-range From=22,To=22 --cidr-block <TU-IP>/32 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --ingress --rule-number 110 --protocol 6 --port-range From=443,To=443 --cidr-block <TU-IP>/32 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --ingress --rule-number 120 --protocol 6 --port-range From=80,To=80 --cidr-block <TU-IP>/32 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --ingress --rule-number 130 --protocol 6 --port-range From=1514,To=1515 --cidr-block 10.20.1.0/24 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --ingress --rule-number 140 --protocol 6 --port-range From=1024,To=65535 --cidr-block 0.0.0.0/0 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --ingress --rule-number 150 --protocol 17 --port-range From=1024,To=65535 --cidr-block 0.0.0.0/0 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --egress --rule-number 100 --protocol 6 --port-range From=80,To=80 --cidr-block 0.0.0.0/0 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --egress --rule-number 110 --protocol 6 --port-range From=443,To=443 --cidr-block 0.0.0.0/0 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --egress --rule-number 120 --protocol 6 --port-range From=1514,To=1515 --cidr-block 10.20.1.0/24 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --egress --rule-number 130 --protocol 6 --port-range From=1024,To=65535 --cidr-block 0.0.0.0/0 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --egress --rule-number 140 --protocol 17 --port-range From=53,To=53 --cidr-block 0.0.0.0/0 --rule-action allow
+$ aws ec2 create-network-acl-entry --network-acl-id acl-0b1f7a63b1b75f4a6 --egress --rule-number 150 --protocol 17 --port-range From=123,To=123 --cidr-block 0.0.0.0/0 --rule-action allow
+$ aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=subnet-0de4f66ec80e297f5 --query NetworkAcls[0].Associations[0].NetworkAclAssociationId --output text
+$ aws ec2 replace-network-acl-association --association-id aclassoc-0d2e84fecccec0210 --network-acl-id acl-0b1f7a63b1b75f4a6
+== Security Groups (con estado)
+$ aws ec2 create-security-group --group-name soc-agente --description EC2-02 monitoreada --vpc-id vpc-095aea57d8c63cce4 --tag-specifications ResourceType=security-group,Tags=[{Key=Project,Value=SOC-Wazuh},{Key=Name,Value=sg-agente}] --query GroupId --output text
+$ aws ec2 create-security-group --group-name soc-wazuh --description EC2-01 Wazuh SIEM --vpc-id vpc-095aea57d8c63cce4 --tag-specifications ResourceType=security-group,Tags=[{Key=Project,Value=SOC-Wazuh},{Key=Name,Value=sg-wazuh}] --query GroupId --output text
+$ aws ec2 authorize-security-group-ingress --group-id sg-06f843ca9d85ec27b --protocol tcp --port 22 --cidr <TU-IP>/32
+$ aws ec2 authorize-security-group-ingress --group-id sg-06f843ca9d85ec27b --protocol tcp --port 443 --cidr <TU-IP>/32
+$ aws ec2 authorize-security-group-ingress --group-id sg-06f843ca9d85ec27b --protocol tcp --port 1514 --source-group sg-0f91dc72f1a969d74
+$ aws ec2 authorize-security-group-ingress --group-id sg-06f843ca9d85ec27b --protocol tcp --port 1515 --source-group sg-0f91dc72f1a969d74
+$ aws ec2 authorize-security-group-ingress --group-id sg-0f91dc72f1a969d74 --protocol tcp --port 22 --cidr <TU-IP>/32
+$ aws ec2 authorize-security-group-ingress --group-id sg-0f91dc72f1a969d74 --protocol tcp --port 80 --cidr <TU-IP>/32
+== Listo: red de la fase 1 creada. IDs en state.env

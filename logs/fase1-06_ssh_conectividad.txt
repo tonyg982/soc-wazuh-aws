@@ -1,0 +1,4 @@
+$ hostname; cat /etc/system-release; curl -s -o /dev/null -w "packages.wazuh.com -> HTTP %{http_code}\n" https://packages.wazuh.com
+ip-10-20-1-63.ec2.internal
+Amazon Linux release 2023.12.20261127 (Amazon Linux)
+packages.wazuh.com -> HTTP 403

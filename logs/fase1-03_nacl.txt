@@ -1,0 +1,17 @@
+$ aws ec2 describe-network-acls --network-acl-ids acl-0b1f7a63b1b75f4a6 --query 'NetworkAcls[0].Entries[?RuleNumber<`32767`].[Egress,RuleNumber,Protocol,PortRange.From,PortRange.To,CidrBlock,RuleAction]' --output table
+-----------------------------------------------------------------------
+|                         DescribeNetworkAcls                         |
++-------+------+-----+-------+--------+---------------------+---------+
+|  True |  100 |  6  |  80   |  80    |  0.0.0.0/0          |  allow  |
+|  True |  110 |  6  |  443  |  443   |  0.0.0.0/0          |  allow  |
+|  True |  120 |  6  |  1514 |  1515  |  10.20.1.0/24       |  allow  |
+|  True |  130 |  6  |  1024 |  65535 |  0.0.0.0/0          |  allow  |
+|  True |  140 |  17 |  53   |  53    |  0.0.0.0/0          |  allow  |
+|  True |  150 |  17 |  123  |  123   |  0.0.0.0/0          |  allow  |
+|  False|  100 |  6  |  22   |  22    |  <TU-IP>/32  |  allow  |
+|  False|  110 |  6  |  443  |  443   |  <TU-IP>/32  |  allow  |
+|  False|  120 |  6  |  80   |  80    |  <TU-IP>/32  |  allow  |
+|  False|  130 |  6  |  1514 |  1515  |  10.20.1.0/24       |  allow  |
+|  False|  140 |  6  |  1024 |  65535 |  0.0.0.0/0          |  allow  |
+|  False|  150 |  17 |  1024 |  65535 |  0.0.0.0/0          |  allow  |
++-------+------+-----+-------+--------+---------------------+---------+

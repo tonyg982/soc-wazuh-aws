@@ -1,0 +1,8 @@
+$ alerta FIM (regla 550) de alerts.json -> resumen
+archivo : /var/www/html/index.html
+evento  : modified  modo: realtime
+usuario : root
+sha256 antes  : 74db475741da3f6de680035a9886076c...
+sha256 despues: bb7f8329bcf29f916982433f901ba871...
+cambio  : 1c1 | < <h1>Sitio institucional (demo SOC)</h1> | --- | > <h1>SITIO DEFACEADO</h1>
+MITRE   : ['Stored Data Manipulation']

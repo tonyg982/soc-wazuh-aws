@@ -1,0 +1,18 @@
+$ aws s3api get-public-access-block --bucket soc-wazuh-trail-cb51dc42-12883 --query PublicAccessBlockConfiguration --output table; aws s3api get-bucket-encryption --bucket soc-wazuh-trail-cb51dc42-12883 --query 'ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault' --output table; aws s3 ls s3://soc-wazuh-trail-cb51dc42-12883/AWSLogs/ --recursive | grep us-east-1 | tail -4
+-----------------------------------
+|      GetPublicAccessBlock       |
++-------------------------+-------+
+|  BlockPublicAcls        |  True |
+|  BlockPublicPolicy      |  True |
+|  IgnorePublicAcls       |  True |
+|  RestrictPublicBuckets  |  True |
++-------------------------+-------+
+----------------------------
+|    GetBucketEncryption   |
++---------------+----------+
+|  SSEAlgorithm |  AES256  |
++---------------+----------+
+2026-11-27 22:13:26       2689 AWSLogs/<id-cuenta>/CloudTrail/us-east-1/2026/11/28/<id-cuenta>_CloudTrail_us-east-1_20261128T0415Z_J8B1W2GpfS4bWHSt.json.gz
+2026-11-27 22:12:51       5482 AWSLogs/<id-cuenta>/CloudTrail/us-east-1/2026/11/28/<id-cuenta>_CloudTrail_us-east-1_20261128T0415Z_yV2gpWObr1s20lsY.json.gz
+2026-11-27 22:17:52       5283 AWSLogs/<id-cuenta>/CloudTrail/us-east-1/2026/11/28/<id-cuenta>_CloudTrail_us-east-1_20261128T0420Z_3yjAMLuSQt1HhlC5.json.gz
+2026-11-27 22:18:26       2170 AWSLogs/<id-cuenta>/CloudTrail/us-east-1/2026/11/28/<id-cuenta>_CloudTrail_us-east-1_20261128T0420Z_8Pc1GZF3NhuMjvPo.json.gz

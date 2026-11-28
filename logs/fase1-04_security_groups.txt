@@ -1,0 +1,11 @@
+$ aws ec2 describe-security-group-rules --filters Name=group-id,Values=sg-06f843ca9d85ec27b,sg-0f91dc72f1a969d74 --query 'SecurityGroupRules[?IsEgress==`false`].[GroupId,FromPort,ToPort,CidrIpv4,ReferencedGroupInfo.GroupId]' --output table
+---------------------------------------------------------------------------------------
+|                             DescribeSecurityGroupRules                              |
++-----------------------+-------+-------+--------------------+------------------------+
+|  sg-06f843ca9d85ec27b |  1515 |  1515 |  None              |  sg-0f91dc72f1a969d74  |
+|  sg-0f91dc72f1a969d74 |  80   |  80   |  <TU-IP>/32 |  None                  |
+|  sg-06f843ca9d85ec27b |  1514 |  1514 |  None              |  sg-0f91dc72f1a969d74  |
+|  sg-06f843ca9d85ec27b |  443  |  443  |  <TU-IP>/32 |  None                  |
+|  sg-06f843ca9d85ec27b |  22   |  22   |  <TU-IP>/32 |  None                  |
+|  sg-0f91dc72f1a969d74 |  22   |  22   |  <TU-IP>/32 |  None                  |
++-----------------------+-------+-------+--------------------+------------------------+

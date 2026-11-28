@@ -1,0 +1,15 @@
+### 05-cloudtrail.sh  2026-11-27 21:45:07  región=us-east-1
+== Bucket S3 privado
+$ aws s3api create-bucket --bucket soc-wazuh-trail-cb51dc42-12883 --region us-east-1
+$ aws s3api put-public-access-block --bucket soc-wazuh-trail-cb51dc42-12883 --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+$ aws s3api put-bucket-encryption --bucket soc-wazuh-trail-cb51dc42-12883 --server-side-encryption-configuration {"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}
+== Política del bucket: solo CloudTrail puede escribir
+$ aws s3api put-bucket-policy --bucket soc-wazuh-trail-cb51dc42-12883 --policy file:///home/tony/Documentos/2do Cuatri/NUBE/proyecto_wazuh/scripts/../logs/bucket-policy.json
+== Trail de CloudTrail (eventos de administración, todas las regiones)
+$ aws cloudtrail create-trail --name trail-soc --s3-bucket-name soc-wazuh-trail-cb51dc42-12883 --is-multi-region-trail --enable-log-file-validation --query [Name,S3BucketName,IsMultiRegionTrail] --output text
+trail-soc	soc-wazuh-trail-cb51dc42-12883	True
+$ aws cloudtrail put-event-selectors --trail-name trail-soc --event-selectors [{"ReadWriteType":"All","IncludeManagementEvents":true}]
+$ aws cloudtrail start-logging --name trail-soc
+$ aws cloudtrail get-trail-status --name trail-soc --query [IsLogging,LatestDeliveryError] --output text
+True	None
+== Listo. Los logs llegan a S3 en ~5 minutos.

@@ -1,0 +1,13 @@
+### 99-limpiar.sh  2026-11-27 21:25:05  región=us-east-1
+$ aws ec2 delete-key-pair --key-name soc-wazuh-kp
+{
+    "Return": true
+}
+$ aws ec2 disassociate-route-table --association-id rtbassoc-01869cca6aa2d4d77
+$ aws ec2 delete-route-table --route-table-id rtb-0999bbfc6ac841bcb
+$ aws ec2 detach-internet-gateway --internet-gateway-id igw-00416a5a7035a6d20 --vpc-id vpc-0229459afd8703cb7
+$ aws ec2 delete-internet-gateway --internet-gateway-id igw-00416a5a7035a6d20
+$ aws ec2 delete-subnet --subnet-id subnet-0a6340325ad446a60
+$ aws ec2 delete-network-acl --network-acl-id acl-0b73a7440f3fc3d39
+$ aws ec2 delete-vpc --vpc-id vpc-0229459afd8703cb7
+== Proyecto eliminado

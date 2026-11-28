@@ -1,0 +1,7 @@
+$ aws ec2 describe-instances --instance-ids i-046e36c19dfe0b26d i-03c49356d588462ed --query 'Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,InstanceType,PrivateIpAddress,PublicIpAddress,State.Name,MetadataOptions.HttpTokens]' --output table
+---------------------------------------------------------------------------------------
+|                                  DescribeInstances                                  |
++---------------+-----------+--------------+-----------------+-----------+------------+
+|  ec2-02-agente|  t3.micro |  10.20.1.235 |  13.220.174.137 |  running  |  required  |
+|  ec2-01-wazuh |  t3.large |  10.20.1.63  |  98.94.9.50     |  running  |  required  |
++---------------+-----------+--------------+-----------------+-----------+------------+

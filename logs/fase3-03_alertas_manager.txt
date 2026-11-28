@@ -1,0 +1,13 @@
+$ alertas del agente 001 (últimas 25)
+03:44:12 nivel 7 regla 550 Integrity checksum changed. /var/www/html/index.html
+03:44:14 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:14 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:14 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:16 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:16 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:16 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:18 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:18 nivel 10 regla 5712 sshd: brute force trying to get access to the system. Non exis 
+03:44:18 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:18 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 
+03:44:20 nivel 5 regla 5710 sshd: Attempt to login using a non-existent user 

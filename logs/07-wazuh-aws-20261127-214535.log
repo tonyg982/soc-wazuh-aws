@@ -1,0 +1,2 @@
+### 07-wazuh-aws.sh  2026-11-27 21:45:35  región=us-east-1
+$ ssh -i /home/tony/.ssh/soc-wazuh-kp.pem -o StrictHostKeyChecking=accept-new ec2-user@98.94.9.50 sudo bash -s

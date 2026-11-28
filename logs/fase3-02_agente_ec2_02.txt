@@ -1,0 +1,10 @@
+$ sudo systemctl is-active wazuh-agent httpd; sudo grep -E "server|address" /var/ossec/etc/ossec.conf | head -3; sudo grep -n "realtime" /var/ossec/etc/ossec.conf; sudo tail -3 /var/ossec/logs/ossec.log
+active
+active
+    <server>
+      <address>10.20.1.63</address>
+    </server>
+158:    <directories realtime="yes" check_all="yes" report_changes="yes">/var/www/html</directories>
+2026/11/28 03:43:43 wazuh-syscheckd: INFO: FIM sync module started.
+2026/11/28 03:43:43 wazuh-syscheckd: INFO: (6012): Real-time file integrity monitoring started.
+2026/11/28 03:43:50 rootcheck: INFO: Ending rootcheck scan.

@@ -1,0 +1,18 @@
+$ sudo grep -B1 -A8 "aws-s3" /var/ossec/etc/ossec.conf | head -14; echo; echo "-- rol de la instancia (sin credenciales) --"; TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60"); curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/iam/info | grep -E "InstanceProfileArn" | sed -E "s/[0-9]{12}/<id-cuenta>/"
+
+  <wodle name="aws-s3">
+    <disabled>no</disabled>
+    <interval>2m</interval>
+    <run_on_start>yes</run_on_start>
+    <skip_on_error>yes</skip_on_error>
+    <bucket type="cloudtrail">
+      <name>soc-wazuh-trail-cb51dc42-12883</name>
+    </bucket>
+  </wodle>
+--
+
+  <wodle name="aws-s3">
+    <disabled>no</disabled>
+
+-- rol de la instancia (sin credenciales) --
+  "InstanceProfileArn" : "arn:aws:iam::<id-cuenta>:instance-profile/LabInstanceProfile",

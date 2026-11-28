@@ -1,0 +1,26 @@
+### 03-agente.sh  2026-11-27 21:41:57  región=us-east-1
+Versión del manager: 4.14.11   IP privada del manager: 10.20.1.63
+$ ssh -i /home/tony/.ssh/soc-wazuh-kp.pem -o StrictHostKeyChecking=accept-new ec2-user@13.220.174.137 sudo bash -s
+
+Installed:
+  apr-1.7.5-1.amzn2023.0.4.x86_64                                               
+  apr-util-1.6.5-1.amzn2023.0.1.x86_64                                          
+  apr-util-lmdb-1.6.5-1.amzn2023.0.1.x86_64                                     
+  apr-util-openssl-1.6.5-1.amzn2023.0.1.x86_64                                  
+  generic-logos-httpd-18.0.0-12.amzn2023.0.3.noarch                             
+  httpd-2.4.71-1.amzn2023.0.1.x86_64                                            
+  httpd-core-2.4.71-1.amzn2023.0.1.x86_64                                       
+  httpd-filesystem-2.4.71-1.amzn2023.0.1.noarch                                 
+  httpd-tools-2.4.71-1.amzn2023.0.1.x86_64                                      
+  libbrotli-1.1.0-1.amzn2023.0.2.x86_64                                         
+  mailcap-2.1.49-3.amzn2023.0.3.noarch                                          
+  mod_http2-1:2.4.71-1.amzn2023.0.1.x86_64                                      
+  mod_lua-2.4.71-1.amzn2023.0.1.x86_64                                          
+
+Created symlink /etc/systemd/system/multi-user.target.wants/httpd.service → /usr/lib/systemd/system/httpd.service.
+
+Installed:
+  wazuh-agent-4.14.11-1.x86_64                                                  
+
+Created symlink /etc/systemd/system/multi-user.target.wants/wazuh-agent.service → /usr/lib/systemd/system/wazuh-agent.service.
+== Listo: agente instalado. Verifica en el dashboard (Agents).

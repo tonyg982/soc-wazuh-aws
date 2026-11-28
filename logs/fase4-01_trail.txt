@@ -1,0 +1,12 @@
+$ aws cloudtrail describe-trails --trail-name-list trail-soc --query 'trailList[].[Name,S3BucketName,IsMultiRegionTrail,LogFileValidationEnabled]' --output table; aws cloudtrail get-event-selectors --trail-name trail-soc --query 'EventSelectors[].[ReadWriteType,IncludeManagementEvents]' --output table; aws cloudtrail get-trail-status --name trail-soc --query '[IsLogging,LatestDeliveryTime]' --output text
+-----------------------------------------------------------------
+|                        DescribeTrails                         |
++-----------+----------------------------------+-------+--------+
+|  trail-soc|  soc-wazuh-trail-cb51dc42-12883  |  True |  True  |
++-----------+----------------------------------+-------+--------+
+-------------------
+|GetEventSelectors|
++-------+---------+
+|  All  |  True   |
++-------+---------+
+True	2026-11-27T22:18:25.893000-06:00

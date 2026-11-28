@@ -1,0 +1,4 @@
+scripts/state.env
+*.pem
+scripts/secrets.env
+capturas_tmp/
