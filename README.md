@@ -24,7 +24,7 @@ En palabras simples:
 - El agente le manda sus avisos a Wazuh por una puerta que solo existe entre los dos servidores.
 - AWS guarda su bitácora en un "cajón" privado (un bucket S3) y Wazuh lo lee con un permiso que ya trae el servidor, sin contraseñas guardadas.
 
-El trabajo se hizo en conjunto con un asistente de inteligencia artificial (Claude Code), que fue ejecutando los comandos y ayudando a resolver los problemas mientras yo revisaba cada paso.
+El trabajo se hizo en conjunto con claude, que fue ejecutando los comandos y ayudando a resolver los problemas mientras yo revisaba cada paso.
 
 - **La parte de AWS** (red, servidores, bucket y trail) se hizo con scripts que usan la línea de comandos de AWS. Están en la carpeta [`scripts/`](scripts/) y cada ejecución dejó su registro en [`logs/`](logs/).
 - **Otras partes se hicieron paso a paso y no están en un script:** la instalación de Wazuh dentro del servidor (por SSH), los ajustes de configuración, la revisión de alertas y el diagnóstico de errores.
