@@ -11,7 +11,7 @@ Para eso armamos un **SIEM**: un lugar central donde llegan todos los avisos de 
 1. **Un servidor vigilado.** Tiene instalado un "agente" de Wazuh que avisa si cambian archivos o si alguien intenta entrar.
 2. **La bitácora de AWS (CloudTrail).** Anota quién hizo qué en la cuenta y Wazuh la lee.
 
-> **Video de la demostración:** [`video/demo_soc_wazuh.mp4`](video/demo_soc_wazuh.mp4). Se ve el recorrido real por la consola de AWS y por Wazuh; el círculo amarillo marca cada clic.
+> **Video de la demostración:** [`video/demo_soc_wazuh.mp4`](video/demo_soc_wazuh.mp4). Muestra la red y los servidores en la consola de AWS, la bitácora de CloudTrail y el panel de Wazuh con las alertas que se generaron.
 
 ## Cómo está armado
 
@@ -158,7 +158,7 @@ Archivo: [`03-agente.sh`](scripts/03-agente.sh). En el segundo servidor se insta
 
 ## Lo mismo en la consola de AWS
 
-Los recursos creados con comandos, vistos en la consola web (el ID de cuenta y el usuario están tapados). Los servidores aparecen apagados porque se detuvieron al terminar la sesión.
+Los recursos creados con comandos, vistos en la consola web de AWS. Los servidores pueden aparecer apagados porque se detenían al terminar cada sesión para no gastar créditos.
 
 | Recurso | Captura |
 | --- | --- |
@@ -199,4 +199,4 @@ Desde la carpeta `scripts/` (con credenciales de AWS válidas):
 ./99-limpiar.sh           # borrar todo (pide confirmación)
 ```
 
-Las herramientas para las capturas y el video están en [`tools/`](tools/). Los archivos con datos sensibles (`state.env`, `secrets.env`, llaves `.pem`) no se suben a git.
+Los programas auxiliares (capturas y video) están en [`tools/`](tools/). Los archivos con datos sensibles (`state.env`, `secrets.env`, llaves `.pem`) no se suben a git.
