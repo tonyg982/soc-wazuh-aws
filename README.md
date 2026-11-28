@@ -1,264 +1,202 @@
-# SOC básico en AWS con Wazuh
+# Un centro de vigilancia de seguridad (SOC) en AWS con Wazuh
 
-Proyecto final de **Seguridad en la nube y entornos virtualizados** (La Salle Bajío, Mtro. Oscar Augusto Moreno Ortega).
-Se despliega un **SIEM (Wazuh)** en AWS Learner Lab y se le conectan dos fuentes de información:
+Proyecto final de **Seguridad en la nube y entornos virtualizados** (La Salle Bajío).
 
-1. **Un servidor EC2** con el agente de Wazuh (integridad de archivos y registros de SSH).
-2. **CloudTrail → S3**, leído por el módulo AWS de Wazuh (quién hizo qué en la cuenta).
+## ¿De qué trata?
 
-Todo se hizo con la **CLI de AWS** y scripts reproducibles (carpeta [`scripts/`](scripts/)). Cada ejecución guarda su bitácora en [`logs/`](logs/).
+Imagina una escuela que movió uno de sus servidores a la nube de Amazon (AWS). Ahora necesita enterarse **cuando pasa algo raro**: alguien intentando entrar sin permiso, archivos que cambian solos o cambios en la cuenta de AWS que no debieron hacerse.
 
-> **Video de demostración:** [`video/demo_soc_wazuh.mp4`](video/demo_soc_wazuh.mp4) (3 min, con subtítulos).
+Para eso armamos un **SIEM**: un lugar central donde llegan todos los avisos de seguridad y donde se pueden revisar. Usamos **Wazuh**, que es gratuito. Le conectamos dos fuentes de información:
 
-## Contenido
+1. **Un servidor vigilado.** Tiene instalado un "agente" de Wazuh que avisa si cambian archivos o si alguien intenta entrar.
+2. **La bitácora de AWS (CloudTrail).** Anota quién hizo qué en la cuenta y Wazuh la lee.
 
-1. [Arquitectura](#arquitectura)
-2. [Requisitos y costos](#requisitos-y-costos)
-3. [Fase 1. Infraestructura base](#fase-1-infraestructura-base)
-4. [Fase 2. Servidor SIEM (Wazuh)](#fase-2-servidor-siem-wazuh)
-5. [Fase 3. Agente en EC2-02 y alertas](#fase-3-agente-en-ec2-02-y-alertas)
-6. [Fase 4. CloudTrail → S3 → Wazuh](#fase-4-cloudtrail--s3--wazuh)
-7. [Fase 5. Investigación y auditoría](#fase-5-investigación-y-auditoría)
-8. [Evidencia en la consola de AWS](#evidencia-en-la-consola-web-de-aws)
-9. [Problemas encontrados](#problemas-encontrados-y-cómo-se-resolvieron)
-10. [Cómo reproducirlo y limpiar](#cómo-reproducirlo-y-limpiar)
+> **Video de la demostración:** [`video/demo_soc_wazuh.mp4`](video/demo_soc_wazuh.mp4). Se ve el recorrido real por la consola de AWS y por Wazuh; el círculo amarillo marca cada clic.
 
-## Arquitectura
+## Cómo está armado
 
 ![Arquitectura](img/arquitectura_wazuh.png)
 
-- El administrador entra solo desde **su IP (/32)** por SSH (22), HTTPS (443) y HTTP (80).
-- Dentro de la VPC `10.20.0.0/16` hay una subred pública con dos servidores: **EC2-01** (Wazuh Server + Indexer + Dashboard) y **EC2-02** (sitio Apache + agente).
-- Los puertos **1514/1515** de Wazuh solo se abren **entre los dos servidores** (Security Group a Security Group).
-- **CloudTrail** guarda los eventos de administración en un **bucket S3 privado**; el módulo AWS de Wazuh lo lee con el **rol de la instancia** (`LabInstanceProfile`), sin llaves.
-- Sin IP elástica ni NAT Gateway (no hacen falta y cuestan).
+En palabras simples:
 
-## Requisitos y costos
+- Hay una **red privada** en AWS con dos servidores: **EC2-01** (el vigilante, con Wazuh) y **EC2-02** (el vigilado, con una página web y el agente).
+- Solo **mi computadora** puede entrar a los servidores desde Internet.
+- El agente le manda sus avisos a Wazuh por una puerta que solo existe entre los dos servidores.
+- AWS guarda su bitácora en un "cajón" privado (un bucket S3) y Wazuh lo lee con un permiso que ya trae el servidor, sin contraseñas guardadas.
 
-| Recurso | Detalle |
-| --- | --- |
-| Cuenta | AWS Learner Lab (créditos limitados), región `us-east-1` |
-| Herramientas locales | AWS CLI v2, `ssh`, `bash` |
-| EC2-01 | `t3.large` (2 vCPU, 8 GiB; el Learner Lab no permite tipos mayores), 50 GiB gp3 |
-| EC2-02 | `t3.micro`, 10 GiB gp3 |
-| Costo aproximado | menos de 2 USD en total; las instancias se apagan al terminar cada sesión |
+Todo se creó con comandos (la línea de comandos de AWS), no con clics. Los comandos están guardados en la carpeta [`scripts/`](scripts/) y cada ejecución dejó su registro en [`logs/`](logs/).
 
-## Fase 1. Infraestructura base
+## Costo
 
-Script: [`scripts/01-red.sh`](scripts/01-red.sh) y [`scripts/02-instancias.sh`](scripts/02-instancias.sh). Los valores (rangos, tamaños) están en [`scripts/config.env`](scripts/config.env).
+Todo se apagó al terminar cada sesión. El gasto total fue de unos pocos dólares de los créditos del laboratorio.
 
-**Paso 1.1. VPC y subred pública.**
-Se crea la VPC `10.20.0.0/16` con DNS habilitado y la subred `10.20.1.0/24` que asigna IP pública al lanzar.
+## Índice
+
+1. [Fase 1. La red y los dos servidores](#fase-1-la-red-y-los-dos-servidores)
+2. [Fase 2. Instalar Wazuh](#fase-2-instalar-wazuh)
+3. [Fase 3. Vigilar un servidor](#fase-3-vigilar-un-servidor)
+4. [Fase 4. Conectar la bitácora de AWS](#fase-4-conectar-la-bitácora-de-aws)
+5. [Fase 5. Qué encontramos](#fase-5-qué-encontramos)
+6. [Lo mismo en la consola de AWS](#lo-mismo-en-la-consola-de-aws)
+7. [Problemas que salieron](#problemas-que-salieron)
+8. [Cómo repetirlo](#cómo-repetirlo)
+
+---
+
+## Fase 1. La red y los dos servidores
+
+Archivos: [`01-red.sh`](scripts/01-red.sh) y [`02-instancias.sh`](scripts/02-instancias.sh).
+
+**Paso 1. Crear la red.** Una VPC (nuestra red privada en AWS) y una subred dentro de ella, donde vivirán los servidores.
 
 ![VPC y subred](img/fase1/01_vpc_subred.png)
 
-**Paso 1.2. Internet Gateway y tabla de rutas.**
-La ruta `0.0.0.0/0` apunta al Internet Gateway; la local `10.20.0.0/16` queda por defecto.
+**Paso 2. Dar salida a Internet.** Un "Internet Gateway" (la puerta de la red) y una ruta que dice que el tráfico hacia Internet sale por ahí.
 
-![Rutas e IGW](img/fase1/02_rutas_igw.png)
+![Rutas](img/fase1/02_rutas_igw.png)
 
-**Paso 1.3. NACL (filtro de subred, sin estado).**
-Como la NACL no recuerda conexiones, se permiten explícitamente entrada y respuesta. SSH, HTTPS y HTTP solo desde la IP del administrador; 1514/1515 solo dentro de la subred.
+**Paso 3. Primer filtro de seguridad (NACL).** Funciona como el guardia de la entrada de la subred: solo deja pasar mi computadora a los servicios que necesito (SSH, HTTPS y web).
 
 ![NACL](img/fase1/03_nacl.png)
 
-**Paso 1.4. Security Groups (filtro por servidor, con estado).**
-Uno por instancia. `soc-wazuh` acepta 1514/1515 únicamente desde `soc-agente`.
+**Paso 4. Segundo filtro (Security Groups).** Es una puerta propia para cada servidor. La puerta de Wazuh solo acepta los avisos que vienen del otro servidor. Así, si un filtro falla, el otro sigue protegiendo.
 
 ![Security Groups](img/fase1/04_security_groups.png)
 
-**Paso 1.5. Llave SSH y las dos EC2.**
-Llave `ed25519`, Amazon Linux 2023, **IMDSv2 obligatorio**, perfil `LabInstanceProfile`.
+**Paso 5. Crear los dos servidores.** Uno grande para Wazuh (necesita memoria) y uno chico para el vigilado. Con una opción extra de seguridad (IMDSv2) que dificulta robar credenciales del servidor.
 
-![Instancias](img/fase1/05_instancias.png)
+![Servidores](img/fase1/05_instancias.png)
 
-**Paso 1.6. Conectividad comprobada.**
-SSH funciona y el servidor sale a Internet (necesario para instalar Wazuh).
+**Paso 6. Comprobar que funcionan.** Entro por SSH y el servidor puede descargar programas de Internet.
 
-![SSH y conectividad](img/fase1/06_ssh_conectividad.png)
+![Conexión](img/fase1/06_ssh_conectividad.png)
 
-## Fase 2. Servidor SIEM (Wazuh)
+## Fase 2. Instalar Wazuh
 
-Instalación con el instalador asistido de Wazuh 4.14 en EC2-01 (tarda unos 9 minutos):
+Se usó el instalador oficial; tarda unos 9 minutos:
 
 ```bash
 curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
-sudo bash wazuh-install.sh -a        # Indexer + Server + Dashboard en un solo equipo
+sudo bash wazuh-install.sh -a
 ```
 
-**Paso 2.1. Servicios activos.** Indexer, Manager, Dashboard y Filebeat en `active`; puertos 443, 1514, 1515 y 55000 en escucha.
+**Paso 1. Ver que todo esté encendido.** Wazuh tiene tres partes (el que recibe los avisos, el que los guarda y el panel) y las tres están activas.
 
 ![Servicios](img/fase2/02_servicios.png)
 
-**Paso 2.2. Acceso HTTPS al dashboard.** `https://<IP-pública-de-EC2-01>` (certificado autofirmado).
+**Paso 2. Entrar al panel por la web.** La dirección es `https://<IP del servidor>`.
 
-![Login](img/fase2/00_login.png)
+![Entrada](img/fase2/00_login.png)
 
-**Paso 2.3. Comprobaciones internas del dashboard.** API, versión y patrones de índice en verde.
+**Paso 3. Panel funcionando.**
 
-![Dashboard](img/fase2/01_dashboard.png)
+![Panel](img/fase2/01_dashboard.png)
+![Vista general](img/fase2/03_overview.png)
 
-**Paso 2.4. Vista general.** Agente activo y alertas por severidad.
+## Fase 3. Vigilar un servidor
 
-![Overview](img/fase2/03_overview.png)
+Archivo: [`03-agente.sh`](scripts/03-agente.sh). En el segundo servidor se instaló una página web sencilla y el agente de Wazuh, y se le pidió vigilar la carpeta de la página en tiempo real.
 
-## Fase 3. Agente en EC2-02 y alertas
-
-Script: [`scripts/03-agente.sh`](scripts/03-agente.sh). Instala Apache (el sitio a vigilar), el agente de Wazuh con la **misma versión que el servidor**, lo registra con la IP privada de EC2-01 y activa **FIM en tiempo real** sobre `/var/www/html`:
-
-```xml
-<directories realtime="yes" check_all="yes" report_changes="yes">/var/www/html</directories>
-```
-
-**Paso 3.1. Agente registrado y activo.**
+**Paso 1. El agente quedó conectado.**
 
 ![Agente conectado](img/fase3/01_agente_conectado.png)
+![Agente en el servidor](img/fase3/02_agente_ec2_02.png)
+![Agente en el panel](img/fase3/01_agentes.png)
 
-**Paso 3.2. Configuración en EC2-02.** Servidor apuntando a `10.20.1.63` y FIM en tiempo real iniciado.
+**Paso 2. Simular un ataque** ([`04-pruebas-agente.sh`](scripts/04-pruebas-agente.sh) y [`08-demo-eventos.sh`](scripts/08-demo-eventos.sh)):
 
-![Agente EC2-02](img/fase3/02_agente_ec2_02.png)
+- Cambiar la página web y crear, modificar y borrar un archivo sospechoso (`backdoor.php`), como haría un atacante.
+- Intentar entrar por SSH con usuarios que no existen, como hace un programa que adivina nombres.
 
-**Paso 3.3. Agente visible en el dashboard.**
+**Paso 3. Lo que vio Wazuh.**
 
-![Agentes](img/fase3/01_agentes.png)
+![Alertas](img/fase3/03_alertas_manager.png)
+![Archivos vigilados](img/fase3/02_fim.png)
+![Eventos de seguridad](img/fase3/03_eventos_seguridad.png)
 
-**Paso 3.4. Pruebas que generan alertas** ([`scripts/04-pruebas-agente.sh`](scripts/04-pruebas-agente.sh) y [`scripts/08-demo-eventos.sh`](scripts/08-demo-eventos.sh)):
+## Fase 4. Conectar la bitácora de AWS
 
-- *Integridad de archivos:* se modifica `index.html` y se crea/cambia/borra un `backdoor.php`.
-- *Fuerza bruta SSH:* 10 a 12 intentos con usuarios inexistentes desde el equipo del administrador.
-
-**Paso 3.5. Alertas recibidas en el manager.**
-
-![Alertas en el manager](img/fase3/03_alertas_manager.png)
-
-**Paso 3.6. FIM en el dashboard.**
-
-![FIM](img/fase3/02_fim.png)
-
-**Paso 3.7. Eventos de seguridad (Threat Hunting).**
-
-![Threat Hunting](img/fase3/03_eventos_seguridad.png)
-
-## Fase 4. CloudTrail → S3 → Wazuh
-
-**Paso 4.1. Bucket privado y trail.** [`scripts/05-cloudtrail.sh`](scripts/05-cloudtrail.sh) crea un bucket con bloqueo de acceso público, cifrado AES-256 y una política que solo permite escribir a CloudTrail; después un trail multi-región con eventos de administración y validación de archivos.
+**Paso 1. Crear el cajón privado y la bitácora** ([`05-cloudtrail.sh`](scripts/05-cloudtrail.sh)). Un bucket S3 sin acceso público y cifrado, y un "trail" de CloudTrail que anota los cambios administrativos de la cuenta.
 
 ![Trail](img/fase4/01_trail.png)
 ![Bucket privado](img/fase4/02_bucket_privado.png)
 
-**Paso 4.2. Módulo AWS de Wazuh.** [`scripts/07-wazuh-aws.sh`](scripts/07-wazuh-aws.sh) agrega este bloque en `ossec.conf` de EC2-01. No lleva llaves: usa el rol de la instancia.
+**Paso 2. Decirle a Wazuh que lea ese cajón** ([`07-wazuh-aws.sh`](scripts/07-wazuh-aws.sh)). Se agrega un bloque de configuración. No lleva contraseñas porque usa el permiso del propio servidor.
 
-![Módulo AWS](img/fase4/03_modulo_aws_wazuh.png)
+![Configuración](img/fase4/03_modulo_aws_wazuh.png)
 
-**Paso 4.3. Eventos de administración permitidos.** [`scripts/06-eventos-aws.sh`](scripts/06-eventos-aws.sh) crea un Security Group de prueba, le abre el puerto 22 a todo Internet, lo revierte y lo borra, y etiqueta una instancia. Es justo el tipo de cambio riesgoso que un SOC debe notar.
+**Paso 3. Hacer cambios en la cuenta** ([`06-eventos-aws.sh`](scripts/06-eventos-aws.sh)). Se crea un grupo de seguridad de prueba, se abre el puerto 22 a todo Internet (algo peligroso), y se revierte. Es justo el tipo de cambio que un centro de vigilancia debe notar.
 
-**Paso 4.4. Alertas de CloudTrail en Wazuh.** Regla `80202` por cada evento, con `aws-cli` como origen.
+**Paso 4. Wazuh recibió los avisos.**
 
-![Alertas CloudTrail](img/fase4/04_alertas_cloudtrail.png)
+![Alertas de AWS](img/fase4/04_alertas_cloudtrail.png)
+![Panel de AWS](img/fase4/05_modulo_aws.png)
+![Eventos de AWS](img/fase4/06_eventos_aws.png)
 
-**Paso 4.5. Módulo de Amazon Web Services en el dashboard.**
+## Fase 5. Qué encontramos
 
-![Dashboard AWS](img/fase4/05_modulo_aws.png)
-
-**Paso 4.6. Eventos de CloudTrail.**
-
-![Eventos AWS](img/fase4/06_eventos_aws.png)
-
-## Fase 5. Investigación y auditoría
-
-### Hallazgos
-
-| # | Fuente | Evento | Regla Wazuh | Origen real | Qué significa |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Agente (FIM) | `index.html` cambió | 550 (nivel 7) | Prueba: `sudo` por SSH como `ec2-user` | Alguien alteró el sitio (defacement). Wazuh guarda hash antes/después y el cambio exacto |
-| 2 | Agente (FIM) | `backdoor.php` creado, modificado y borrado | 554, 550, 553 | Prueba | Patrón típico de una *web shell*: aparece, se usa y se borra para ocultarse |
-| 3 | Agente (logs SSH) | Logins con usuarios inexistentes | 5710 (nivel 5) y 5712 (nivel 10) | Prueba desde la IP del administrador | Intento de adivinar usuarios. La regla 5712 correlaciona muchos intentos seguidos |
-| 4 | CloudTrail | `CreateSecurityGroup`, `AuthorizeSecurityGroupIngress` (0.0.0.0/0), `RevokeSecurityGroupIngress`, `DeleteSecurityGroup`, `CreateTags` | 80202 (nivel 3) | Rol `voclabs`, `aws-cli` | Un cambio administrativo expuso un puerto al mundo y luego se revirtió. Queda quién, cuándo y desde qué herramienta |
-
-**Hallazgo 1 y 2. Integridad de archivos.** El cambio se detectó en tiempo real por el modo `realtime`.
-
-![Detalle FIM](img/fase5/03_detalle_fim.png)
-![Eventos FIM](img/fase5/02_fim_cambio.png)
-
-**Hallazgo 3. Fuerza bruta SSH.** Muchas alertas de nivel 5 se agrupan en una de nivel 10.
-
-![SSH fuerza bruta](img/fase5/01_ssh_fuerza_bruta.png)
-
-**Hallazgo 4. Cambio de red en la nube.** El evento de CloudTrail muestra identidad, herramienta y el rango abierto.
-
-![Detalle CloudTrail](img/fase5/04_detalle_cloudtrail.png)
-
-**Visión MITRE ATT&CK.** Wazuh asocia las alertas a técnicas (Valid Accounts, Brute Force, Stored Data Manipulation, Sudo).
-
-![MITRE](img/fase5/05_mitre.png)
-
-### Controles preventivos y respuesta
-
-| Riesgo | Control preventivo | Acción de respuesta |
+| # | Qué pasó | Qué significa |
 | --- | --- | --- |
-| Alteración del sitio / web shell | Sitio en modo solo lectura, despliegue desde repositorio, sin ejecución de PHP en carpetas de carga, mínimo privilegio con `sudo` | Aislar la instancia, comparar con el hash anterior, restaurar desde respaldo, rotar credenciales |
-| Fuerza bruta SSH | Solo llaves (sin contraseña), acceso restringido por IP /32 (SG + NACL), Session Manager en lugar de SSH abierto | *Active response* de Wazuh (`firewall-drop`) o bloqueo en el SG/NACL |
-| Cambios riesgosos en AWS | Permisos mínimos, regla de AWS Config para SSH abierto, políticas de organización (SCP) | Revertir el cambio, revisar CloudTrail para ver quién lo hizo, revocar sesión |
-| Detección débil de AWS | Subir de nivel la regla cuando `cidrIp` sea `0.0.0.0/0` (regla personalizada), alarma por EventBridge | Notificar al equipo y abrir incidente |
+| 1 | La página `index.html` cambió | Alguien alteró el sitio. Wazuh guarda la "huella" del archivo antes y después y la línea que cambió |
+| 2 | `backdoor.php` apareció, cambió y se borró | Así actúa una puerta trasera: se instala, se usa y se borra para esconderse |
+| 3 | Muchos intentos de entrar con usuarios inexistentes | Alguien adivinando usuarios. Wazuh junta los intentos y sube la alerta a nivel 10 |
+| 4 | En AWS se abrió el puerto 22 a todo Internet y luego se cerró | Un cambio peligroso quedó registrado: quién, cuándo y con qué herramienta (`aws-cli`) |
 
-### Decisiones de seguridad aplicadas
+![Detalle del archivo](img/fase5/03_detalle_fim.png)
+![Intentos de SSH](img/fase5/01_ssh_fuerza_bruta.png)
+![Detalle de AWS](img/fase5/04_detalle_cloudtrail.png)
+![Mapa de técnicas de ataque](img/fase5/05_mitre.png)
 
-- Acceso administrativo únicamente desde una IP /32 en NACL y Security Groups (dos capas).
-- Puertos de Wazuh abiertos solo entre los dos servidores.
-- IMDSv2 obligatorio en ambas instancias.
-- Bucket de CloudTrail privado, cifrado y con política restringida.
-- Lectura del bucket con el rol de la instancia, sin llaves guardadas.
-- Sin IP elástica ni NAT Gateway; instancias apagadas fuera de las sesiones de trabajo.
+### Cómo evitarlo y cómo responder
 
-## Evidencia en la consola web de AWS
+| Riesgo | Para evitarlo | Si ocurre |
+| --- | --- | --- |
+| Página alterada o puerta trasera | Sitio en solo lectura, publicar desde un repositorio, no ejecutar código en carpetas de carga | Aislar el servidor, restaurar una copia buena y cambiar contraseñas |
+| Adivinar usuarios por SSH | Entrar solo con llave, solo desde una IP, o usar Session Manager | Bloquear esa IP (Wazuh puede hacerlo solo) |
+| Cambios peligrosos en AWS | Permisos mínimos y una regla que avise si se abre SSH al mundo | Revertir el cambio y revisar en CloudTrail quién lo hizo |
+| Aviso de AWS poco visible | Crear una regla propia que suba la alerta cuando se abra `0.0.0.0/0` | Avisar al equipo y abrir un incidente |
 
-Los mismos recursos creados por CLI, vistos en la consola de AWS (el ID de cuenta y el usuario están tapados). Las instancias aparecen detenidas porque se apagaron al terminar la sesión.
+## Lo mismo en la consola de AWS
+
+Los recursos creados con comandos, vistos en la consola web (el ID de cuenta y el usuario están tapados). Los servidores aparecen apagados porque se detuvieron al terminar la sesión.
 
 | Recurso | Captura |
 | --- | --- |
-| VPC `vpc-soc` | ![VPC](img/consola/01_vpc.png) |
-| Subred pública | ![Subred](img/consola/02_subred.png) |
+| VPC | ![VPC](img/consola/01_vpc.png) |
+| Subred | ![Subred](img/consola/02_subred.png) |
 | Tabla de rutas | ![Rutas](img/consola/03_rutas.png) |
 | Internet Gateway | ![IGW](img/consola/04_igw.png) |
 | NACL | ![NACL](img/consola/05_nacl.png) |
 | Security Groups | ![SGs](img/consola/06_security_groups.png) |
-| Instancias EC2 | ![EC2](img/consola/07_ec2.png) |
-| Trail de CloudTrail | ![Trail](img/consola/08_cloudtrail.png) |
-| Historial de eventos (cambios de Security Group) | ![Eventos](img/consola/09_cloudtrail_eventos.png) |
-| Bucket S3 (acceso público bloqueado y política) | ![S3](img/consola/10_s3_bucket.png) |
+| Servidores | ![EC2](img/consola/07_ec2.png) |
+| CloudTrail | ![Trail](img/consola/08_cloudtrail.png) |
+| Historial de eventos | ![Eventos](img/consola/09_cloudtrail_eventos.png) |
+| Bucket S3 | ![S3](img/consola/10_s3_bucket.png) |
 
-Estas capturas se tomaron con [`tools/aws_console.py`](tools/aws_console.py), que entra a la consola con las credenciales temporales del Learner Lab.
+## Problemas que salieron
 
-## Problemas encontrados y cómo se resolvieron
+| Problema | Qué se hizo |
+| --- | --- |
+| AWS no deja nombrar un Security Group con `sg-` al inicio | Se renombraron a `soc-agente` y `soc-wazuh`, se limpió y se repitió la fase 1 |
+| Los primeros eventos de CloudTrail (justo al crear el trail) nunca llegaron al bucket; no se supo por qué | Se repitió el script de eventos con el trail ya funcionando y sí llegaron |
+| Wazuh solo avisa de los eventos que están en su lista, y las simples consultas no están | Se hicieron cambios reales (grupos de seguridad) que sí generan aviso |
+| El diagrama decía WordPress pero se usó Apache con una página de prueba | Se corrigió el diagrama |
 
-| Problema | Causa | Solución |
-| --- | --- | --- |
-| `InvalidParameterValue` al crear el Security Group `sg-agente` | AWS no permite nombres de grupo que empiecen con `sg-` | Se renombraron a `soc-agente` y `soc-wazuh` (la etiqueta `Name` conserva `sg-…`); se limpió y repitió la fase |
-| El agente aparecía como `Pending` justo después de iniciar | El registro y la primera conexión tardan unos segundos | Se esperó hasta ver `Active` |
-| Los primeros eventos de escritura de CloudTrail (generados justo al crear el trail) nunca llegaron a S3, aunque sí aparecían en el historial de CloudTrail | No se identificó la causa; ocurrió al arrancar el trail | Se repitió `06-eventos-aws.sh` con el trail ya activo; los nuevos eventos llegaron en menos de un minuto |
-| Los eventos de CloudTrail no generaban alertas | Wazuh solo alerta sobre los nombres de evento de su lista (`aws-eventnames`) y los de lectura no están | Se generaron eventos de escritura (Security Groups, tags) que sí están en la lista |
-| El diagrama mencionaba WordPress | Se usó un sitio Apache de prueba | Se corrigió el diagrama |
+## Cómo repetirlo
 
-Limitaciones: el sitio de EC2-02 es una página estática de prueba (no WordPress); las capturas de AWS son de la CLI y de la consola web, y las de Wazuh del dashboard.
-
-## Cómo reproducirlo y limpiar
+Desde la carpeta `scripts/` (con credenciales de AWS válidas):
 
 ```bash
-cd scripts
-cp config.env config.env.bak      # revisa región, rangos y tamaños
-./01-red.sh                        # Fase 1: red
-./02-instancias.sh                 # Fase 1: EC2
-# Fase 2: instalar Wazuh en EC2-01 (ver arriba)
-./03-agente.sh                     # Fase 3: agente + FIM
-./04-pruebas-agente.sh             # Fase 3: alertas de prueba
-./05-cloudtrail.sh                 # Fase 4: bucket + trail
-./07-wazuh-aws.sh                  # Fase 4: módulo AWS en Wazuh
-./06-eventos-aws.sh                # Fase 4: eventos de administración
-./apagar.sh                        # al terminar la sesión (ahorra créditos)
-./estado.sh                        # ver qué sigue cobrando
-./99-limpiar.sh                    # borrar la red y las instancias (pide confirmación)
+./01-red.sh               # red, filtros de seguridad
+./02-instancias.sh        # los dos servidores
+# instalar Wazuh en el primero (ver Fase 2)
+./03-agente.sh            # agente y vigilancia de archivos
+./04-pruebas-agente.sh    # simular el ataque
+./05-cloudtrail.sh        # cajón privado y bitácora
+./07-wazuh-aws.sh         # conectar Wazuh con la bitácora
+./06-eventos-aws.sh       # cambios de prueba en la cuenta
+./apagar.sh               # apagar para no gastar créditos
+./99-limpiar.sh           # borrar todo (pide confirmación)
 ```
 
-Las herramientas para capturas y video están en [`tools/`](tools/) (Playwright con Firefox para el dashboard, ffmpeg para el video).
-
-> Los archivos con datos sensibles (`state.env`, `secrets.env`, llaves `.pem`) están en `.gitignore`. Las bitácoras y capturas tienen enmascarados el ID de cuenta y la IP del administrador.
+Las herramientas para las capturas y el video están en [`tools/`](tools/). Los archivos con datos sensibles (`state.env`, `secrets.env`, llaves `.pem`) no se suben a git.

@@ -1,0 +1,10 @@
+### encender.sh  2026-11-27 23:32:46  región=us-east-1
+$ aws ec2 start-instances --instance-ids i-046e36c19dfe0b26d i-03c49356d588462ed
+$ aws ec2 wait instance-running --instance-ids i-046e36c19dfe0b26d i-03c49356d588462ed
+$ aws ec2 describe-instances --instance-ids i-046e36c19dfe0b26d i-03c49356d588462ed --query Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,PrivateIpAddress,PublicIpAddress] --output table
+---------------------------------------------------
+|                DescribeInstances                |
++---------------+---------------+-----------------+
+|  ec2-02-agente|  10.20.1.235  |  54.147.152.88  |
+|  ec2-01-wazuh |  10.20.1.63   |  107.21.78.172  |
++---------------+---------------+-----------------+
